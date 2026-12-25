@@ -1,0 +1,31 @@
+-- kupawdupie
+local References = require(game:GetService("ReplicatedStorage"):WaitForChild("References"))
+local AFK = require(References.PlayerScripts.Secondary:WaitForChild("AFKHandler"))
+local Lighting = game:GetService("Lighting")
+local Secondary = References.PlayerScripts.Secondary
+local InputController = require(Secondary:WaitForChild("InputController"))
+local HUDHandler = require(Secondary:WaitForChild("HUDHandler"))
+local MenuHandler = require(Secondary:WaitForChild("MenuHandler"))
+local RidingHandler = require(Secondary:WaitForChild("RidingHandler"))
+
+AFK.StatusChanged:Connect(function(isAfk, isHardAfk, previousAfk, previousHardAfk)
+	if isAfk and not previousAfk then
+		InputController.Unbind("afkActivateOverride")
+for _, v in Lighting:GetChildren() do
+	if v:IsA("BlurEffect") or v.Name == "HardAFKColorCorrection" then
+		v:Destroy()
+	end
+end
+HUDHandler.SetEnabled(true, "HardAFK")
+MenuHandler.Enable(true)
+References.PlayerControls:Enable()
+RidingHandler.Unpause()
+References.PlayerGui.Prompts.HardAFK.Visible = false
+References.PlayerGui.Menus.Enabled = true
+References.PlayerGui.SubMenus.Enabled = true
+AFK.Reset()
+  
+	end
+end)
+
+
