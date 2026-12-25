@@ -1,15 +1,15 @@
--- kupawdupie
-local References = require(game:GetService("ReplicatedStorage"):WaitForChild("References"))
-local AFK = require(References.PlayerScripts.Secondary:WaitForChild("AFKHandler"))
 local Lighting = game:GetService("Lighting")
+local References = require(game:GetService("ReplicatedStorage"):WaitForChild("References"))
 local Secondary = References.PlayerScripts.Secondary
+local AFK = require(Secondary:WaitForChild("AFKHandler")) -- adjust name
 local InputController = require(Secondary:WaitForChild("InputController"))
 local HUDHandler = require(Secondary:WaitForChild("HUDHandler"))
 local MenuHandler = require(Secondary:WaitForChild("MenuHandler"))
 local RidingHandler = require(Secondary:WaitForChild("RidingHandler"))
+local TARGET_NAME = "HardAFKColorCorrection"
 
-AFK.StatusChanged:Connect(function(isAfk, isHardAfk, previousAfk, previousHardAfk)
-	if isAfk and not previousAfk then
+local function onInstanceAdded(instance)
+	if instance.Name == TARGET_NAME then
 		InputController.Unbind("afkActivateOverride")
 for _, v in Lighting:GetChildren() do
 	if v:IsA("BlurEffect") or v.Name == "HardAFKColorCorrection" then
@@ -24,8 +24,12 @@ References.PlayerGui.Prompts.HardAFK.Visible = false
 References.PlayerGui.Menus.Enabled = true
 References.PlayerGui.SubMenus.Enabled = true
 AFK.Reset()
-  
+
 	end
-end)
-
-
+end
+-- Catch any that are already in Lighting when the script starts
+for _, instance in ipairs(Lighting:GetDescendants()) do
+	onInstanceAdded(instance)
+end
+-- Catch any that appear later
+Lighting.DescendantAdded:Connect(onInstanceAdded)
