@@ -1,16 +1,21 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
 local Lighting = game:GetService("Lighting")
 local References = require(game:GetService("ReplicatedStorage"):WaitForChild("References"))
 local Secondary = References.PlayerScripts.Secondary
 local AFK = require(Secondary:WaitForChild("AFKHandler")) -- adjust name
+local ReactionGame = require(Secondary:WaitForChild("ButtonReactionGameHandler"))
 local InputController = require(Secondary:WaitForChild("InputController"))
 local HUDHandler = require(Secondary:WaitForChild("HUDHandler"))
 local MenuHandler = require(Secondary:WaitForChild("MenuHandler"))
 local RidingHandler = require(Secondary:WaitForChild("RidingHandler"))
-local TARGET_NAME = "HardAFKColorCorrection"
+local prompts = playerGui:WaitForChild("Prompts")
+local frame = prompts:WaitForChild("ButtonReactionGame")
 
-local function onInstanceAdded(instance)
-	if instance.Name == TARGET_NAME then
-		InputController.Unbind("afkActivateOverride")
+local function restore()
+	ReactionGame.Stop()
+InputController.Unbind("afkActivateOverride")
 for _, v in Lighting:GetChildren() do
 	if v:IsA("BlurEffect") or v.Name == "HardAFKColorCorrection" then
 		v:Destroy()
@@ -24,14 +29,20 @@ References.PlayerGui.Prompts.HardAFK.Visible = false
 References.PlayerGui.Menus.Enabled = true
 References.PlayerGui.SubMenus.Enabled = true
 AFK.Reset()
+end
 
+-- Run once if it's already visible when the script starts
+if frame.Visible then
+	restore()
+task.delay(0.6, restore)
+end
+
+-- Run every time it becomes visible
+frame:GetPropertyChangedSignal("Visible"):Connect(function()
+	if frame.Visible then
+		restore()
+task.delay(0.6, restore)
 	end
-end
--- Catch any that are already in Lighting when the script starts
-for _, instance in ipairs(Lighting:GetDescendants()) do
-	onInstanceAdded(instance)
-end
--- Catch any that appear later
-Lighting.DescendantAdded:Connect(onInstanceAdded)
+end)
 
-print("eeeeas")
+print("hey")
