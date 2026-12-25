@@ -33,3 +33,5 @@ for _, instance in ipairs(Lighting:GetDescendants()) do
 end
 -- Catch any that appear later
 Lighting.DescendantAdded:Connect(onInstanceAdded)
+
+print("eeeeas")
